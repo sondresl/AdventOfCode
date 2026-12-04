@@ -1,6 +1,6 @@
 module Day03 where
 
-import Lib (parseAsciiMap, tuple, combinations)
+import Lib (parseAsciiMap, tuple, combinations, count)
 import Linear(V2(..))
 import Advent.Coord (turnRight, Coord)
 import Data.Maybe (mapMaybe)
@@ -8,23 +8,22 @@ import qualified Data.Map as Map
 import Data.Set (Set)
 import qualified Data.Set as Set
 
-findSquare :: Set Coord -> (Coord, Coord) -> Maybe (Set Coord)
+findSquare :: Set Coord -> (Coord, Coord) -> Bool
 findSquare input (x, y) =
   let vec = turnRight $ (y - x)
       p1 = x + vec
       p2 = y + vec
-   in if Set.member p1 input && Set.member p2 input
-           then Just $ Set.fromList [x, y, p1, p2]
-           else Nothing
+   in Set.member p1 input && Set.member p2 input
 
 main :: IO ()
 main = do
   input <- parseInput <$> readFile "../data/day03.in"
-  let pairs = map tuple . combinations 2 $ Set.toList input
-      allSquares = length . Set.fromList . mapMaybe (findSquare input)
+  let pairs f = filter f . map tuple . combinations 2 $ Set.toList input
+      allSquares = count (findSquare input)
       aligned (V2 x y, V2 a b) = y == b
-  print . allSquares $ filter aligned pairs
-  print $ allSquares pairs
+      toRight (V2 x y, V2 a b) = y < b
+  print . allSquares $ pairs aligned
+  print . allSquares $ pairs toRight
         
 parseInput :: String -> Set Coord
 parseInput = Map.keysSet . parseAsciiMap f

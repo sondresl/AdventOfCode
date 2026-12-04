@@ -1,41 +1,22 @@
 module Day04 where
 
-import Lib
-import Advent.Coord
-import Data.Maybe
-import Control.Lens
-import Control.Monad
-import Control.Monad.State
-import Data.List.Extra
-import Data.Map (Map)
-import qualified Data.Map as Map
-import Text.RawString.QQ
-import Text.ParserCombinators.Parsec hiding (count)
+import Lib (everyNth)
+import Data.Maybe (mapMaybe)
+import Data.List (tails)
+import Data.List.Extra (chunksOf, transpose, nub, find)
 
-part1 input = undefined
-
-part2 input = undefined
+barcode :: String -> Maybe Int
+barcode inp = find validBarcode [1..length inp]
+  where
+    valid skip inp = let every = filter (/= '?') $ everyNth skip inp
+                      in length every <= 1 || all (== head every) every
+    validBarcode n = all (valid n) (take n $ tails inp)
 
 main :: IO ()
 main = do
+  input <- lines <$> readFile "../data/day04.in"
+  print $ fmap sum $ traverse barcode input 
+  print $ barcode $ concat input
 
-  let run str input = do
-        putStrLn str
-        print input
-
-        -- print $ part1 input
-        -- print $ part2 input
-    
-  run "\nTest:\n\n" $ parseInput testInput
-
-  -- input <- parseInput <$> readFile "../data/day04.in"
-  -- run "\nActual:\n\n" input
-
-parseInput = id
-
--- parseInput = either (error . show) id . traverse (parse p "") . lines
---   where
---     p = undefined
-
-testInput = [r|
-|]
+-- 7862
+-- 1749

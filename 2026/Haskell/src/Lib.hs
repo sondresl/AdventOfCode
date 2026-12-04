@@ -47,6 +47,13 @@ groupBy p' (x':xs') = (x' : ys') : zs'
       where (ys,zs) = go p x xs
     go _ _ [] = ([], [])
 
+-- Return a list of every N element, starting at the first element.
+everyNth :: Int -> [a] -> [a]
+everyNth n = go
+  where
+    go [] = []
+    go (x:xs) = x : go (drop (n - 1) xs)
+
 -- Made to combine V2, V3, ... on a per-dimension basis
 -- with a combining function
 --
