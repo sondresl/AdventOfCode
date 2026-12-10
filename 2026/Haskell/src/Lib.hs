@@ -374,6 +374,16 @@ display points = unlines $ do
          -- then '▓'
          else ' '
 
+displayGrid :: Map (V2 Int) Char -> String
+displayGrid points = unlines $ do
+  let (minx, miny, maxx, maxy) = findBounds $ Map.keysSet points
+  flip map [maxy,maxy - 1 .. miny] $ \y -> do
+    flip map [minx .. maxx] $ \x -> do
+      if V2 x y `Map.member` points
+         then points Map.! (V2 x y)
+         else '#'
+
+
 lineSegment :: (Functor t, Ord a, Ord (t a), Num (t a), Integral a) => t a -> t a -> [t a]
 lineSegment x0 x1 = takeUntil (== x1) $ iterate (+ dir) x0
   where dir = fmap (safeDiv <*> abs) (x1 - x0)

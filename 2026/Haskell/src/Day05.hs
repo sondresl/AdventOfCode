@@ -1,41 +1,49 @@
 module Day05 where
 
-import Lib
-import Advent.Coord
-import Data.Maybe
-import Control.Lens
-import Control.Monad
-import Control.Monad.State
-import Data.List.Extra
-import Data.Map (Map)
-import qualified Data.Map as Map
-import Text.RawString.QQ
-import Text.ParserCombinators.Parsec hiding (count)
+import Lib (fixedPoint)
+import Data.Set (Set)
+import qualified Data.Set as Set
+import Numeric (showOct)
+import Data.Monoid
 
-part1 input = undefined
+data Button
+  = Append Int
+  | Mult Int
+  | Add Int
+  | Div Int
+  | Replace Char Char
+  | Oct
+  | Bksp
+  deriving (Show, Eq)
 
-part2 input = undefined
+applyButton :: Button -> Int -> Int
+applyButton (Append n)    = (+ n) . (* 10)
+applyButton (Mult n)      = (* n)
+applyButton (Add n)       = (+ n)
+applyButton (Div n)       = (flip safeDiv n)
+applyButton (Replace n m) = read . map (\x -> if x == n then m else x) . show
+applyButton Oct           = read . flip showOct ""
+applyButton Bksp          = (flip safeDiv 10)
+
+safeDiv :: Int -> Int -> Int
+safeDiv x y = if y == 0 then 0 else x `div` y
+
+solve :: [Button] -> [Set Int]
+solve buttons = go Set.empty (Set.singleton 0)
+  where
+    press n = foldMap (Set.singleton . (`applyButton` n)) buttons
+    pressAll buttons is = Set.filter (<= 9999) $ foldMap press is
+    go seen new | Set.null new = []
+    go seen new = new : go seen' new'
+      where seen' = seen <> new
+            new' = pressAll buttons new Set.\\ seen'
 
 main :: IO ()
 main = do
+  let input = [Replace '0' '7', Div 2, Append 1, Mult 8, Replace '1' '9', Oct, Mult 7, Bksp, Append 3]
+      xs = solve input
+  print . sum . map sum . take 4                 $ xs
+  print . sum . map sum . takeWhile (not . null) $ xs
 
-  let run str input = do
-        putStrLn str
-        print input
-
-        -- print $ part1 input
-        -- print $ part2 input
-    
-  run "\nTest:\n\n" $ parseInput testInput
-
-  -- input <- parseInput <$> readFile "../data/day05.in"
-  -- run "\nActual:\n\n" input
-
-parseInput = id
-
--- parseInput = either (error . show) id . traverse (parse p "") . lines
---   where
---     p = undefined
-
-testInput = [r|
-|]
+-- 14502
+-- 41934935

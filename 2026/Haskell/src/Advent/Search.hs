@@ -32,7 +32,7 @@ dijkstra nexts starts = Map.fromList $ go Set.empty begin
 search :: Ord a => (a -> [(Int, a)]) -> [a] -> [(Int, a)]
 search = searchOn id
 
--- Basically A*, but without heuristic, or dijkstra but not returning a map
+-- A* if 
 searchOn :: 
   (Ord a, Ord b) => 
   (a -> b) -> -- Repr function for the set of seen elements
@@ -51,7 +51,7 @@ searchOn repr nexts starts = go Set.empty begin
           rep = repr val
           seen' = Set.insert rep seen
           work = foldl' insertWork rest (nexts val)
-          insertWork qu (edge, val) = MinQ.insert (cost + edge, val) qu
+          insertWork qu (edge, val) = MinQ.insert (edge, val) qu
 
 -- allPathsOn :: (Ord a, Ord b) => [a] -> (a -> [a]) -> Map (a, a) [a]
 -- allPaths = allPathsOn id

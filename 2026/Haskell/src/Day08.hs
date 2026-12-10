@@ -1,41 +1,31 @@
 module Day08 where
 
-import Lib
-import Advent.Coord
-import Data.Maybe
-import Control.Lens
-import Control.Monad
-import Control.Monad.State
-import Data.List.Extra
-import Data.Map (Map)
-import qualified Data.Map as Map
-import Text.RawString.QQ
-import Text.ParserCombinators.Parsec hiding (count)
+import Lib (iterateMaybe, binaryMinSearch)
+import Data.List.Extra (find)
 
-part1 input = undefined
+part1 :: (String, Int, Int) -> String
+part1 (seed, start, len) = take len . drop (start - 1) . head . dropWhile ((< start + len) . length) $ scanl extend seed [1..]
+  where
+    extend str n = str <> new
+      where
+        new = reverse . take n $ drop (n - 1) str
 
-part2 input = undefined
+step :: (String, Int, Int) -> Maybe (String, Int, Int)
+step (seed, start, len) = case binaryMinSearch (\n -> strLen (length seed) n > start + len) 100 1000000000 of
+     Nothing -> Nothing
+     Just st -> 
+      let bigLen = strLen (length seed) st
+          distToEnd = bigLen - (start + len) + 1
+       in Just (seed, st + distToEnd, len)
+  where
+    strLen start n = start + (n * (n + 1)) `div` 2
 
 main :: IO ()
 main = do
+  let input@(seed, start, len) = ("mrsnwqfb", 1631, 16)
+  putStrLn $ part1 input
+  let multiple = 100000000000000
+  putStrLn . reverse . part1 . last . take 4 $ iterateMaybe step (seed, start + multiple, len)
 
-  let run str input = do
-        putStrLn str
-        print input
-
-        -- print $ part1 input
-        -- print $ part2 input
-    
-  run "\nTest:\n\n" $ parseInput testInput
-
-  -- input <- parseInput <$> readFile "../data/day08.in"
-  -- run "\nActual:\n\n" input
-
-parseInput = id
-
--- parseInput = either (error . show) id . traverse (parse p "") . lines
---   where
---     p = undefined
-
-testInput = [r|
-|]
+-- swnsfqwnmbfqwrwn
+-- smbwqfsnrsmbfqnw
