@@ -21,15 +21,6 @@ runAcc acc = \case
 runPart2 :: [(Int, Int)] -> Acc -> [(Int, Int)]
 runPart2 xs acc = reduce . sort $ concatMap (\x -> runInterval x acc) xs
   where
-    reduce :: [(Int, Int)] -> [(Int, Int)]
-    reduce [] = []
-    reduce (x:[]) = [x]
-    reduce ((from, to):(from', to'):rest)
-      | to >= from' = reduce ((from, to'):rest)
-      | to + 1 == from' = reduce ((from, to'):rest)
-      | otherwise = (from, to) : reduce ((from', to'):rest)
-
-
     runInterval :: (Int, Int) -> Acc -> [(Int, Int)]
     runInterval (n', m') acc = case acc of
         Add num -> let (n, m) = (n' - num, m' - num)
@@ -39,11 +30,11 @@ runPart2 xs acc = reduce . sort $ concatMap (\x -> runInterval x acc) xs
         AddTest num test -> let (n, m) = (n' - num, m' - num)
                                 one = findInterval test (min n m) (max n m)
                                 two = findInterval (not . test) (min n' m') (max n' m')
-                             in concat [one, two]
+                             in one <> two
         SubTest num test -> let (n, m) = (num - n', num - m')
                                 one = findInterval test (min n m) (max n m)
                                 two = findInterval (not . test) (min n' m') (max n' m')
-                             in concat [one, two]
+                             in one <> two
 
     findInterval :: (Int -> Bool) -> Int -> Int -> [(Int, Int)]
     findInterval test from to
@@ -55,6 +46,12 @@ runPart2 xs acc = reduce . sort $ concatMap (\x -> runInterval x acc) xs
             Nothing -> []
             Just lower -> [(lower, to)]
       | otherwise = [(from, to)]
+
+    reduce :: [(Int, Int)] -> [(Int, Int)]
+    reduce ((from, to) : (from', to') : rest)
+      | to + 1 >= from' = reduce ((from, to') : rest)
+      | otherwise = (from, to) : reduce ((from', to') : rest)
+    reduce xs = xs
 
 main :: IO ()
 main = do

@@ -27,6 +27,6 @@ main = do
   -- run "Day07:" Day07.main
   -- run "Day08:" Day08.main
   -- run "Day09:" Day09.main
-  run "Day10:" Day10.main
+  -- run "Day10:" Day10.main
   -- run "Day11:" Day11.main
-  -- run "Day12:" Day12.main
+  run "Day12:" Day12.main
